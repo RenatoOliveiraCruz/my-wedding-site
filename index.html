@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lista de Casamento</title>
+
+  <!-- Google Fonts: Playfair Display (títulos elegantes) + Jost (corpo de texto limpo) -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <!-- Arquivo de estilos separado -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ============================================================
+     HERO — Cabeçalho principal com nome do casal e estatísticas
+     ============================================================ -->
+<header class="hero">
+  <div class="hero-ornament">✦ Lista de Casamento ✦</div>
+
+  <!-- Preenchido pelo JS com o nome configurado no painel -->
+  <h1 id="couple-names">Kailany & <em>Renato</em></h1>
+
+  <!-- Data do casamento, também configurável -->
+  <div class="hero-date" id="wedding-date">• 22 de Novembro de 2027 •</div>
+
+  <p class="hero-desc">
+    Com amor e gratidão, convidamos você a fazer parte deste momento especial.
+  </p>
+
+  <!-- Estatísticas geradas dinamicamente: total de itens, arrecadado, concluídos -->
+  <div class="hero-stats" id="hero-stats"></div>
+</header>
+
+
+<!-- ============================================================
+     NAVEGAÇÃO — Abas principais do site
+     ============================================================ -->
+<nav class="nav-tabs" role="tablist">
+  <!-- onclick chama showPage() definido em app.js -->
+  <button class="nav-tab active" onclick="showPage('gifts', this)"   role="tab">💝 Presentes</button>
+  <button class="nav-tab"        onclick="showPage('tracker', this)" role="tab">🔍 Minhas Contribuições</button>
+  <button class="nav-tab"        onclick="showPage('pix', this)"     role="tab">💸 PIX / Transferência</button>
+  <button class="nav-tab"        onclick="showPage('admin', this)"   role="tab">⚙ Gerenciar</button>
+</nav>
+
+
+<!-- ============================================================
+     CONTEÚDO DAS PÁGINAS
+     Cada <section> corresponde a uma aba.
+     Apenas a página ativa tem a classe "active".
+     ============================================================ -->
+<main>
+
+  <!-- ── PÁGINA 1: Lista de Presentes ── -->
+  <section id="page-gifts" class="page active">
+    <div class="section">
+      <h2 class="section-title">Lista de Presentes</h2>
+      <p class="section-sub">Escolha um presente ou contribua com parte do valor 💛</p>
+
+      <!-- Botões de filtro por categoria (gerados pelo JS) -->
+      <div class="filter-row" id="filter-row"></div>
+
+      <!-- Grid de cards de presentes (gerado pelo JS) -->
+      <div class="gift-grid" id="gift-grid"></div>
+    </div>
+  </section>
+
+
+  <!-- ── PÁGINA 2: Minhas Contribuições ── -->
+  <section id="page-tracker" class="page">
+    <div class="section section--narrow">
+      <h2 class="section-title">Minhas Contribuições</h2>
+      <p class="section-sub">Veja o quanto você já presenteou o casal 💌</p>
+
+      <!-- Formulário de busca por nome -->
+      <div class="lookup-form">
+        <h3>Buscar pelo seu nome</h3>
+        <p>Digite seu nome para ver todas as suas contribuições</p>
+        <div class="lookup-row">
+          <input
+            type="text"
+            class="form-input"
+            id="lookup-input"
+            placeholder="Seu nome..."
+            aria-label="Nome para busca"
+          />
+          <button class="btn-lookup" onclick="lookupContrib()">Buscar</button>
+        </div>
+      </div>
+
+      <!-- Resultado da busca (preenchido pelo JS) -->
+      <div id="tracker-result"></div>
+    </div>
+  </section>
+
+
+  <!-- ── PÁGINA 3: PIX / Transferência ── -->
+  <section id="page-pix" class="page">
+    <div class="section section--narrow">
+      <h2 class="section-title">PIX &amp; Transferência</h2>
+      <p class="section-sub">Prefere dar um valor em dinheiro? Adoramos! 🥂</p>
+
+      <!-- Card com dados bancários -->
+      <div class="tracker-card">
+        <div class="pix-center">
+          <div class="pix-big-icon">💳</div>
+          <h3 class="pix-heading">Chave PIX</h3>
+
+          <!-- Chave PIX — valor vem do banco de dados via JS -->
+          <div class="pix-box">
+            <small>Chave PIX (CPF)</small>
+            <div class="pix-key" id="pix-key">000.000.000-00</div>
+            <button class="btn-copy" onclick="copyPix()">Copiar Chave</button>
+          </div>
+
+          <!-- Dados bancários alternativos -->
+          <div class="pix-box" style="margin-top: 12px;">
+            <small>Banco / Agência / Conta</small>
+            <div class="pix-key pix-key--small" id="bank-info">Configure na aba Gerenciar</div>
+          </div>
+
+          <p class="pix-hint">
+            Após transferir, registre sua contribuição abaixo para que o casal possa agradecer! 💕
+          </p>
+        </div>
+      </div>
+
+      <!-- Formulário para registrar contribuição via PIX -->
+      <div class="admin-card">
+        <h3 class="card-title">Registrar contribuição em dinheiro</h3>
+
+        <div class="form-group">
+          <label class="form-label" for="pix-name">Seu nome</label>
+          <input type="text" class="form-input" id="pix-name" placeholder="Como você quer ser identificado(a)?" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="pix-amount">Valor transferido (R$)</label>
+          <input type="number" class="form-input" id="pix-amount" placeholder="0,00" min="1" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="pix-msg">Mensagem (opcional)</label>
+          <textarea class="form-input" id="pix-msg" placeholder="Deixe um recado para o casal..." rows="3"></textarea>
+        </div>
+
+        <button class="btn-add" onclick="registerPixContrib()">Registrar Contribuição</button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ── PÁGINA 4: Painel de Gerenciamento ── -->
+  <section id="page-admin" class="page">
+    <div class="section section--medium">
+      <h2 class="section-title">Painel de Gerenciamento</h2>
+      <p class="section-sub">Configure a lista, veja contribuições e personalize</p>
+
+      <!-- Cartões de resumo estatístico (gerados pelo JS) -->
+      <div class="summary-grid" id="admin-summary"></div>
+
+      <!-- ── Configurações gerais ── -->
+      <div class="admin-card">
+        <h3 class="card-title">Personalizar Casal &amp; Evento</h3>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="cfg-couple">Nome do Casal</label>
+            <input type="text" class="form-input" id="cfg-couple" placeholder="Renato e Kailany" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cfg-date">Data do Casamento</label>
+            <input type="text" class="form-input" id="cfg-date" placeholder="22 de Novembro de 2027" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="cfg-pix">Chave PIX</label>
+            <input type="text" class="form-input" id="cfg-pix" placeholder="16981032213" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cfg-bank">Dados Bancários</label>
+            <input type="text" class="form-input" id="cfg-bank" placeholder="Banco / Ag / Conta" />
+          </div>
+        </div>
+
+        <button class="btn-add" onclick="saveConfig()">Salvar Configurações</button>
+      </div>
+
+      <!-- ── Adicionar novo presente ── -->
+      <div class="admin-card">
+        <h3 class="card-title">Adicionar Presente / Item</h3>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="add-name">Nome do Item</label>
+            <input type="text" class="form-input" id="add-name" placeholder="Ex: Jogo de Panelas" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-cat">Categoria</label>
+            <select class="form-select" id="add-cat">
+              <option>Eletrodomésticos</option>
+              <option>Cozinha</option>
+              <option>Quarto</option>
+              <option>Sala</option>
+              <option>Banheiro</option>
+              <option>Viagem</option>
+              <option>Casa</option>
+              <option>Outros</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="add-price">Valor Total (R$)</label>
+            <input type="number" class="form-input" id="add-price" placeholder="0" min="1" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-emoji">Emoji / Ícone</label>
+            <input type="text" class="form-input" id="add-emoji" placeholder="🍳" maxlength="4" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="add-desc">Descrição (opcional)</label>
+          <input type="text" class="form-input" id="add-desc" placeholder="Breve descrição do item" />
+        </div>
+
+        <button class="btn-add" onclick="addGift()">+ Adicionar à Lista</button>
+      </div>
+
+      <!-- ── Tabela de itens cadastrados ── -->
+      <div class="admin-card">
+        <h3 class="card-title">Itens da Lista</h3>
+        <div class="table-scroll">
+          <table class="admin-table" id="admin-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Categoria</th>
+                <th>Valor</th>
+                <th>Arrecadado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="admin-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── Tabela de contribuições recebidas ── -->
+      <div class="admin-card">
+        <h3 class="card-title">Todas as Contribuições</h3>
+        <div class="table-scroll">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Item</th>
+                <th>Valor</th>
+                <th>Data</th>
+              </tr>
+            </thead>
+            <tbody id="contrib-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+
+<!-- ============================================================
+     MODAL — Janela de contribuição para um presente específico
+     Oculta por padrão; exibida quando o usuário clica em "Contribuir"
+     ============================================================ -->
+<div id="contrib-modal" class="modal-overlay hidden" onclick="closeModalOnOverlay(event)" role="dialog" aria-modal="true">
+  <div class="modal" onclick="event.stopPropagation()">
+
+    <div class="modal-header">
+      <!-- Emoji e nome do presente selecionado (preenchido pelo JS) -->
+      <span class="modal-emoji" id="m-emoji">🎁</span>
+      <div class="modal-title" id="m-title">Nome do Presente</div>
+      <div class="modal-sub"   id="m-sub">Contribua com o valor que puder</div>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="form-group">
+        <label class="form-label" for="m-name">Seu Nome</label>
+        <input type="text" class="form-input" id="m-name" placeholder="Como deseja ser identificado(a)?" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Valor da Contribuição (R$)</label>
+        <!-- Chips de valor sugerido (gerados pelo JS com base no que falta) -->
+        <div class="amount-grid" id="amount-chips"></div>
+        <input type="number" class="form-input" id="m-amount" placeholder="Ou digite outro valor..." min="1" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="m-msg">Recado (opcional)</label>
+        <textarea class="form-input" id="m-msg" rows="2" placeholder="Uma mensagem carinhosa para o casal..."></textarea>
+      </div>
+
+      <!-- Lembrete de PIX com valor atualizado dinamicamente -->
+      <div class="pix-box modal-pix-reminder">
+        <small>Após confirmar, faça o PIX para a chave:</small>
+        <div class="pix-key" id="modal-pix-key">---</div>
+        <small>Valor: <strong id="modal-pix-val">R$ 0</strong></small>
+      </div>
+
+      <button class="btn-modal-confirm" onclick="confirmContrib()">Confirmar Presente 💛</button>
+      <button class="btn-modal-cancel"  onclick="closeModal()">Cancelar</button>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     SCRIPT — Toda a lógica está em app.js
+     Colocado no final do <body> para garantir que o HTML
+     já esteja carregado quando o JS for executado.
+     ============================================================ -->
+<script src="script.js"></script>
+
+</body>
+</html>

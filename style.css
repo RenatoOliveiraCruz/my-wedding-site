@@ -1,0 +1,950 @@
+/* ================================================================
+   styles.css — Lista de Casamento
+   Organizado por seções para facilitar a leitura e manutenção.
+
+   SUMÁRIO:
+   1. Variáveis de cor e tipografia (tokens de design)
+   2. Reset e base
+   3. Hero (cabeçalho principal)
+   4. Navegação por abas
+   5. Layout geral das páginas
+   6. Cards de presentes
+   7. Formulários e inputs
+   8. Modal de contribuição
+   9. Página "Minhas Contribuições" (tracker)
+   10. Página PIX
+   11. Painel de administração
+   12. Utilitários (toast, empty state, etc.)
+   13. Responsividade (media queries)
+   ================================================================ */
+
+
+/* ── 1. VARIÁVEIS DE DESIGN ──────────────────────────────────── */
+:root {
+  /* Paleta de cores principal */
+  --rose:        #c8856a;   /* Rosa queimado — cor de destaque */
+  --rose-light:  #f5e8e3;   /* Rosa bem claro — fundos suaves */
+  --rose-dark:   #8c5642;   /* Rosa escuro — hover e ênfase */
+  --gold:        #b8924a;   /* Dourado — gradiente de progresso */
+  --gold-light:  #f7f0e3;   /* Dourado claro — fundo PIX */
+  --cream:       #faf7f2;   /* Creme — fundo geral da página */
+  --dark:        #2a1f1a;   /* Marrom escuro — texto principal */
+  --mid:         #7a6a62;   /* Marrom médio — textos secundários */
+  --light:       #e8ddd5;   /* Bege — bordas e separadores */
+  --white:       #ffffff;
+
+  /* Sombras */
+  --shadow:      0 4px 24px rgba(42, 31, 26, .08);
+  --shadow-hover: 0 12px 40px rgba(42, 31, 26, .14);
+
+  /* Bordas arredondadas */
+  --radius:    16px;
+  --radius-sm: 8px;
+
+  /* Tipografia */
+  --font-serif: 'Playfair Display', serif;  /* Títulos elegantes */
+  --font-sans:  'Jost', sans-serif;         /* Corpo de texto */
+}
+
+
+/* ── 2. RESET E BASE ─────────────────────────────────────────── */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;  /* Largura inclui padding e borda */
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--cream);
+  color: var(--dark);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+
+/* ── 3. HERO ─────────────────────────────────────────────────── */
+.hero {
+  /* Gradiente diagonal escuro — cria atmosfera sofisticada */
+  background: linear-gradient(160deg, #2a1f1a 0%, #5c3d2e 60%, #8c5642 100%);
+  color: var(--white);
+  padding: 60px 24px 48px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Padrão de círculos sutil no fundo do hero */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* SVG inline como data URL — círculo decorativo repetido */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Ccircle cx='50' cy='50' r='40' fill='none' stroke='rgba(200,133,106,.15)' stroke-width='1'/%3E%3C/svg%3E") repeat;
+  opacity: .4;
+  pointer-events: none; /* Não interfere em cliques */
+}
+
+.hero-ornament {
+  font-size: 14px;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: var(--rose);
+  margin-bottom: 12px;
+  font-weight: 300;
+  position: relative; /* Fica acima do ::before */
+}
+
+.hero h1 {
+  font-family: var(--font-serif);
+  /* clamp(mínimo, preferido, máximo) — escala suavemente */
+  font-size: clamp(36px, 8vw, 68px);
+  font-weight: 400;
+  line-height: 1.1;
+  margin-bottom: 8px;
+  position: relative;
+}
+
+/* A parte em itálico do nome do casal */
+.hero h1 em {
+  font-style: italic;
+  color: #e8c4a8;
+}
+
+.hero-date {
+  font-size: 13px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .5);
+  margin-bottom: 12px;
+  position: relative;
+}
+
+.hero-desc {
+  font-size: 14px;
+  color: rgba(255, 255, 255, .6);
+  font-weight: 300;
+  max-width: 480px;
+  margin: 0 auto 32px;
+  position: relative;
+}
+
+/* Linha de estatísticas (itens, arrecadado, concluídos) */
+.hero-stats {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  position: relative;
+}
+
+.stat-pill {
+  background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .15);
+  border-radius: 100px;
+  padding: 10px 24px;
+  /* backdrop-filter cria o efeito "vidro fosco" */
+  backdrop-filter: blur(8px);
+}
+
+.stat-pill .n {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  color: var(--white);
+  display: block;
+}
+
+.stat-pill .l {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .5);
+}
+
+
+/* ── 4. NAVEGAÇÃO POR ABAS ───────────────────────────────────── */
+.nav-tabs {
+  display: flex;
+  background: var(--white);
+  border-bottom: 1px solid var(--light);
+  /* Permite rolagem horizontal em telas pequenas */
+  overflow-x: auto;
+  /* Fica grudado no topo ao rolar a página */
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  /* Esconde a barra de scroll do nav */
+  scrollbar-width: none;
+}
+.nav-tabs::-webkit-scrollbar { display: none; }
+
+.nav-tab {
+  padding: 16px 20px;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--mid);
+  cursor: pointer;
+  white-space: nowrap;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  font-family: var(--font-sans);
+  transition: color .2s, background .2s, border-color .2s;
+  flex: 1;
+  text-align: center;
+}
+
+.nav-tab:hover { color: var(--dark); background: var(--cream); }
+
+/* Aba selecionada recebe borda colorida embaixo */
+.nav-tab.active {
+  color: var(--rose-dark);
+  border-bottom-color: var(--rose);
+}
+
+
+/* ── 5. LAYOUT GERAL DAS PÁGINAS ─────────────────────────────── */
+/* Cada "página" é um <section>; apenas a .active é visível */
+.page {
+  display: none;
+  animation: fadeIn .4s ease;
+}
+.page.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.section {
+  padding: 32px 20px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* Versões mais estreitas para páginas de formulário */
+.section--narrow { max-width: 600px; }
+.section--medium { max-width: 760px; }
+
+.section-title {
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 4vw, 32px);
+  font-weight: 400;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.section-sub {
+  text-align: center;
+  color: var(--mid);
+  font-size: 14px;
+  font-weight: 300;
+  margin-bottom: 32px;
+}
+
+
+/* ── 6. CARDS DE PRESENTES ───────────────────────────────────── */
+/* Linha de botões de filtro por categoria */
+.filter-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+
+.filter-btn {
+  padding: 7px 18px;
+  border: 1px solid var(--light);
+  border-radius: 100px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  background: var(--white);
+  color: var(--mid);
+  font-family: var(--font-sans);
+  transition: background .2s, border-color .2s, color .2s;
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+  background: var(--rose);
+  border-color: var(--rose);
+  color: var(--white);
+}
+
+/* Grid responsivo: colunas de no mínimo 260px */
+.gift-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.gift-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: transform .3s, box-shadow .3s, border-color .3s;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.gift-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--rose-light);
+}
+
+/* Presentes 100% arrecadados ficam levemente opacos */
+.gift-card.done { opacity: .6; pointer-events: none; }
+
+/* Área de imagem/emoji no topo do card */
+.gift-img {
+  width: 100%;
+  height: 180px;
+  background: linear-gradient(135deg, #f5e8e3, #e8ddd5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 52px;
+  position: relative; /* Para posicionar o badge */
+}
+
+/* Badge de status (Disponível / Parcial / Presenteado) */
+.gift-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.badge-available { background: #e8f5e9; color: #388e3c; }
+.badge-partial   { background: #fff3e0; color: #e65100; }
+.badge-done      { background: #e8eaf6; color: #3949ab; }
+
+.gift-body { padding: 18px; }
+
+.gift-cat {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--rose);
+  margin-bottom: 6px;
+}
+
+.gift-name {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 400;
+  margin-bottom: 6px;
+  line-height: 1.3;
+}
+
+.gift-desc {
+  font-size: 13px;
+  color: var(--mid);
+  font-weight: 300;
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+
+.gift-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.gift-price {
+  font-size: 20px;
+  font-family: var(--font-serif);
+  color: var(--dark);
+}
+
+.gift-price small {
+  font-size: 12px;
+  font-family: var(--font-sans);
+  color: var(--mid);
+}
+
+/* Barra de progresso do valor arrecadado */
+.progress-bar {
+  height: 5px;
+  background: var(--light);
+  border-radius: 100px;
+  margin-bottom: 6px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  /* Gradiente dourado para indicar progresso */
+  background: linear-gradient(90deg, var(--rose), var(--gold));
+  border-radius: 100px;
+  transition: width .5s ease;
+}
+
+.progress-label {
+  font-size: 11px;
+  color: var(--mid);
+  margin-bottom: 12px;
+}
+
+/* Botões no rodapé dos cards */
+.btn-contribute {
+  width: 100%;
+  padding: 11px;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-weight: 500;
+  transition: background .2s;
+}
+
+.btn-primary { background: var(--dark); color: var(--white); }
+.btn-primary:hover { background: var(--rose-dark); }
+.btn-disabled { background: var(--light); color: var(--mid); cursor: default; }
+
+
+/* ── 7. FORMULÁRIOS E INPUTS ─────────────────────────────────── */
+.form-group { margin-bottom: 18px; }
+
+.form-label {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--mid);
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.form-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--light);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  color: var(--dark);
+  background: var(--cream);
+  transition: border-color .2s, background .2s;
+  outline: none;
+}
+
+.form-input:focus {
+  border-color: var(--rose);
+  background: var(--white);
+}
+
+textarea.form-input { resize: vertical; min-height: 80px; }
+
+.form-select {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--light);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  color: var(--dark);
+  background: var(--cream);
+  outline: none;
+  cursor: pointer;
+}
+
+/* Grade de dois campos lado a lado */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Botão principal de ação em formulários */
+.btn-add {
+  padding: 14px 32px;
+  background: var(--dark);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .2s;
+}
+
+.btn-add:hover { background: var(--rose-dark); }
+
+
+/* ── 8. MODAL DE CONTRIBUIÇÃO ────────────────────────────────── */
+/* Fundo escurecido que cobre a tela toda */
+.modal-overlay {
+  position: fixed;
+  inset: 0;  /* Equivale a top/right/bottom/left: 0 */
+  background: rgba(42, 31, 26, .5);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  /* Efeito de desfoque no fundo */
+  backdrop-filter: blur(4px);
+  animation: fadeIn .2s ease;
+}
+
+/* Estado oculto — usado pelo JS para esconder o modal */
+.modal-overlay.hidden { display: none; }
+
+/* Caixa branca central */
+.modal {
+  background: var(--white);
+  border-radius: var(--radius);
+  max-width: 460px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .2);
+}
+
+.modal-header {
+  padding: 28px 28px 0;
+  text-align: center;
+}
+
+.modal-emoji {
+  font-size: 44px;
+  margin-bottom: 12px;
+  display: block;
+}
+
+.modal-title {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 400;
+  margin-bottom: 6px;
+}
+
+.modal-sub {
+  font-size: 14px;
+  color: var(--mid);
+  font-weight: 300;
+}
+
+.modal-body { padding: 24px 28px 28px; }
+
+/* Chips de valor sugerido para contribuição */
+.amount-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.amount-chip {
+  padding: 10px;
+  text-align: center;
+  border: 1px solid var(--light);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 14px;
+  font-family: var(--font-sans);
+  background: var(--white);
+  transition: background .2s, border-color .2s, color .2s;
+  color: var(--dark);
+}
+
+.amount-chip:hover,
+.amount-chip.selected {
+  background: var(--rose-light);
+  border-color: var(--rose);
+  color: var(--rose-dark);
+}
+
+.btn-modal-confirm {
+  width: 100%;
+  padding: 14px;
+  background: var(--dark);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .2s;
+  margin-top: 4px;
+}
+
+.btn-modal-confirm:hover { background: var(--rose-dark); }
+
+.btn-modal-cancel {
+  width: 100%;
+  padding: 12px;
+  background: transparent;
+  color: var(--mid);
+  border: 1px solid var(--light);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: background .2s;
+}
+
+.btn-modal-cancel:hover { background: var(--cream); }
+
+
+/* ── 9. TRACKER DE CONTRIBUIÇÕES ─────────────────────────────── */
+.tracker-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+
+.tracker-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+/* Avatar circular com iniciais do nome */
+.tracker-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--rose), var(--gold));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--white);
+  font-size: 20px;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  flex-shrink: 0;
+}
+
+.tracker-name {
+  font-family: var(--font-serif);
+  font-size: 18px;
+}
+
+.tracker-total { font-size: 13px; color: var(--mid); }
+.tracker-total strong { color: var(--rose-dark); font-size: 16px; }
+
+.contrib-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.contrib-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--cream);
+  border: 1px solid var(--light);
+}
+
+.contrib-icon {
+  font-size: 24px;
+  width: 40px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.contrib-info { flex: 1; min-width: 0; }
+.contrib-name { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+.contrib-date { font-size: 12px; color: var(--mid); }
+.contrib-amount { font-family: var(--font-serif); font-size: 18px; color: var(--rose-dark); }
+
+/* Estado vazio — quando não há resultados */
+.empty-state {
+  text-align: center;
+  padding: 60px 24px;
+  color: var(--mid);
+}
+
+.empty-state .e-icon { font-size: 48px; margin-bottom: 16px; display: block; }
+.empty-state p { font-size: 14px; line-height: 1.6; }
+
+/* Formulário de busca na aba Tracker */
+.lookup-form {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.lookup-form h3 {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 400;
+  margin-bottom: 6px;
+}
+
+.lookup-form p {
+  font-size: 13px;
+  color: var(--mid);
+  font-weight: 300;
+  margin-bottom: 20px;
+}
+
+.lookup-row {
+  display: flex;
+  gap: 10px;
+}
+
+.lookup-row .form-input { flex: 1; }
+
+.btn-lookup {
+  padding: 12px 24px;
+  background: var(--dark);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .2s;
+  white-space: nowrap;
+}
+
+.btn-lookup:hover { background: var(--rose-dark); }
+
+
+/* ── 10. PÁGINA PIX ──────────────────────────────────────────── */
+.pix-center {
+  text-align: center;
+  padding: 8px 0;
+}
+
+.pix-big-icon { font-size: 48px; margin-bottom: 16px; }
+
+.pix-heading {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 400;
+  margin-bottom: 8px;
+}
+
+/* Caixa de destaque para a chave PIX */
+.pix-box {
+  background: var(--gold-light);
+  border: 1px solid #dfc8a0;
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  margin-top: 8px;
+  text-align: center;
+}
+
+.pix-box small { font-size: 12px; color: var(--mid); }
+
+.pix-key {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  margin: 8px 0;
+  word-break: break-all; /* Quebra chaves longas */
+}
+
+.pix-key--small {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.btn-copy {
+  padding: 8px 20px;
+  background: var(--dark);
+  color: var(--white);
+  border: none;
+  border-radius: 100px;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  letter-spacing: 1px;
+  margin-top: 8px;
+  transition: background .2s;
+}
+
+.btn-copy:hover { background: var(--rose-dark); }
+
+.pix-hint {
+  font-size: 13px;
+  color: var(--mid);
+  margin-top: 20px;
+  line-height: 1.6;
+}
+
+/* Versão do pix-box dentro do modal */
+.modal-pix-reminder {
+  margin-top: 12px;
+  margin-bottom: 16px;
+}
+
+
+/* ── 11. PAINEL DE ADMINISTRAÇÃO ─────────────────────────────── */
+.admin-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+
+.card-title {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 400;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--light);
+}
+
+/* Cartões de resumo numérico no topo do admin */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.summary-item {
+  background: var(--white);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.summary-item .sn {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  color: var(--dark);
+}
+
+.summary-item .sl {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--mid);
+  margin-top: 4px;
+}
+
+/* Tabela administrativa */
+.table-scroll { overflow-x: auto; }
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.admin-table th {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--light);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--mid);
+  font-weight: 500;
+}
+
+.admin-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--cream);
+  vertical-align: middle;
+}
+
+.admin-table tr:hover td { background: var(--cream); }
+
+.btn-del {
+  padding: 4px 12px;
+  border: 1px solid #fcc;
+  border-radius: 100px;
+  font-size: 11px;
+  cursor: pointer;
+  background: var(--white);
+  color: #c62828;
+  font-family: var(--font-sans);
+  transition: background .2s, color .2s;
+}
+
+.btn-del:hover { background: #c62828; color: var(--white); }
+
+
+/* ── 12. UTILITÁRIOS ─────────────────────────────────────────── */
+/* Notificação flutuante (toast) */
+.toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--dark);
+  color: var(--white);
+  padding: 12px 28px;
+  border-radius: 100px;
+  font-size: 13px;
+  letter-spacing: .5px;
+  z-index: 9999;
+  pointer-events: none;
+  animation: toastIn .3s ease, toastOut .4s 2.2s ease forwards;
+  white-space: nowrap;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+@keyframes toastOut {
+  to { opacity: 0; transform: translateX(-50%) translateY(8px); }
+}
+
+
+/* ── 13. RESPONSIVIDADE ──────────────────────────────────────── */
+/* Tablets e abaixo */
+@media (max-width: 640px) {
+  /* Em telas menores, a grade de dois campos vira coluna única */
+  .form-row { grid-template-columns: 1fr; }
+
+  /* Busca de contribuição: campo e botão em coluna */
+  .lookup-row { flex-direction: column; }
+
+  /* Chips de valor em 2 colunas em vez de 3 */
+  .amount-grid { grid-template-columns: repeat(2, 1fr); }
+
+  /* Cards maiores em coluna única */
+  .gift-grid { grid-template-columns: 1fr; }
+
+  /* Resumo do admin em 2 colunas */
+  .summary-grid { grid-template-columns: repeat(2, 1fr); }
+
+  /* Stat pills em linha compacta */
+  .hero-stats { gap: 10px; }
+  .stat-pill  { padding: 8px 16px; }
+}
